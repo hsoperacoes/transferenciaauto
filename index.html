@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transferência e Reposição Automática</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --text: #182033;
+      --muted: #667085;
+      --primary: #1f4fd8;
+      --primary-dark: #173dab;
+      --border: #d9e0ef;
+      --success: #067647;
+      --danger: #b42318;
+      --warning: #b54708;
+      --shadow: 0 12px 30px rgba(16, 24, 40, .08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      background: linear-gradient(135deg, #173dab, #1f4fd8);
+      color: white;
+      padding: 24px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 28px;
+    }
+
+    header p {
+      margin: 0;
+      opacity: .9;
+    }
+
+    main {
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 22px;
+    }
+
+    .grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .grid-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .grid-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .kpi {
+      min-height: 110px;
+    }
+
+    .kpi .label {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 8px;
+    }
+
+    .kpi .value {
+      font-size: 30px;
+      font-weight: 800;
+    }
+
+    .kpi .sub {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 13px;
+    }
+
+    h2 {
+      margin: 0 0 14px;
+      font-size: 20px;
+    }
+
+    h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      background: white;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 14px;
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      transition: .15s;
+    }
+
+    .btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn.secondary { background: #eef2ff; color: var(--primary); }
+    .btn.secondary:hover { background: #dfe7ff; }
+    .btn.success { background: var(--success); }
+    .btn.warning { background: var(--warning); }
+
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 8px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8faff;
+      font-weight: 800;
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    .table-wrap {
+      max-height: 440px;
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    .status {
+      margin: 14px 0 0;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .status.ok { color: var(--success); }
+    .status.err { color: var(--danger); }
+
+    .section {
+      margin-top: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    @media (max-width: 1000px) {
+      .grid-4, .grid-3, .row, .row-3 {
+        grid-template-columns: 1fr;
+      }
+
+      main { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Transferência e Reposição Automática</h1>
+    <p>Motor de análise por cobertura, necessidade entre lojas, simulação de período e reposição pré-configurada.</p>
+  </header>
+
+  <main>
+    <section class="grid grid-4">
+      <div class="card kpi">
+        <div class="label">Linhas analisadas</div>
+        <div class="value" id="kpiLinhas">-</div>
+        <div class="sub" id="kpiAtualizado">Carregando...</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Lojas</div>
+        <div class="value" id="kpiLojas">-</div>
+        <div class="sub">Filiais encontradas no banco</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Produto/Cor</div>
+        <div class="value" id="kpiProdutos">-</div>
+        <div class="sub">Combinações para análise</div>
+      </div>
+      <div class="card kpi">
+        <div class="label">SKUs</div>
+        <div class="value" id="kpiSkus">-</div>
+        <div class="sub">Ref + cor + tamanho</div>
+      </div>
+    </section>
+
+    <section class="card section">
+      <h2>1. Transferência automática</h2>
+
+      <div class="row">
+        <div>
+          <label>Cobertura alvo</label>
+          <div class="buttons" id="coberturaButtons">
+            <button class="chip active" data-cobertura="1">1 mês</button>
+            <button class="chip" data-cobertura="2">2 meses</button>
+            <button class="chip" data-cobertura="3">3 meses</button>
+            <button class="chip" data-cobertura="4">4 meses</button>
+            <button class="chip" data-cobertura="5">5 meses</button>
+          </div>
+        </div>
+
+        <div>
+          <label>Escala de transferência</label>
+          <select id="escala">
+            <option value="1">100% do excesso possível</option>
+            <option value="0.75">75% do excesso possível</option>
+            <option value="0.5">50% do excesso possível</option>
+            <option value="0.25">25% do excesso possível</option>
+          </select>
+        </div>
+
+        <div>
+          <label>Pirâmide</label>
+          <select id="piramide">
+            <option>Todas</option>
+          </select>
+        </div>
+
+        <div>
+          <button class="btn" onclick="gerarTransferencia()">Gerar transferência</button>
+        </div>
+      </div>
+
+      <div class="row section">
+        <div>
+          <label>Grupo/Família</label>
+          <select id="grupo">
+            <option>Todos</option>
+          </select>
+        </div>
+        <div>
+          <label>Família de cor</label>
+          <select id="familiaCor">
+            <option>Todas</option>
+          </select>
+        </div>
+        <div>
+          <label>Destino precisa ter venda?</label>
+          <select id="apenasVendaDestino">
+            <option value="true">Sim</option>
+            <option value="false">Não</option>
+          </select>
+        </div>
+        <div>
+          <label>Proteger origem?</label>
+          <select id="protegerOrigem">
+            <option value="true">Sim</option>
+            <option value="false">Não</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="status" id="statusTransferencia"></div>
+
+      <div class="table-wrap section">
+        <table id="tabelaTransferencia">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card section">
+      <h2>2. Reposição automática pré-configurada</h2>
+      <p class="status">Aqui o sistema só analisa os itens cadastrados na aba <b>REPOSICAO_CONFIG</b> ou incluídos pelo formulário abaixo.</p>
+
+      <div class="row section">
+        <div>
+          <label>Referência</label>
+          <input id="repReferencia" placeholder="Ex: 0227" />
+        </div>
+        <div>
+          <label>Cor</label>
+          <input id="repCor" placeholder="Ex: X" />
+        </div>
+        <div>
+          <label>Tamanho</label>
+          <input id="repTamanho" placeholder="Ex: P" />
+        </div>
+        <div>
+          <label>Loja</label>
+          <select id="repLoja"></select>
+        </div>
+      </div>
+
+      <div class="row section">
+        <div>
+          <label>Mínimo</label>
+          <input id="repMinimo" type="number" min="1" placeholder="Ex: 10" />
+        </div>
+        <div>
+          <label>Observação</label>
+          <input id="repObs" placeholder="Opcional" />
+        </div>
+        <div>
+          <button class="btn secondary" onclick="salvarReposicao()">Cadastrar item</button>
+        </div>
+        <div>
+          <button class="btn success" onclick="gerarReposicao()">Gerar reposição automática</button>
+        </div>
+      </div>
+
+      <div class="status" id="statusReposicao"></div>
+
+      <div class="table-wrap section">
+        <table id="tabelaReposicao">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card section">
+      <h2>3. Simulação por período anterior</h2>
+      <p class="status">Exemplo: selecionar julho para comparar a venda histórica de julho contra o estoque atual.</p>
+
+      <div class="row-3">
+        <div>
+          <label>Mês para simular</label>
+          <select id="simMes">
+            <option value="jan">Janeiro</option>
+            <option value="fev">Fevereiro</option>
+            <option value="mar">Março</option>
+            <option value="abr">Abril</option>
+            <option value="mai">Maio</option>
+            <option value="jun">Junho</option>
+            <option value="jul">Julho</option>
+            <option value="ago">Agosto</option>
+            <option value="set">Setembro</option>
+            <option value="out">Outubro</option>
+            <option value="nov">Novembro</option>
+            <option value="dez">Dezembro</option>
+          </select>
+        </div>
+        <div>
+          <label>Multiplicador de segurança</label>
+          <select id="simCobertura">
+            <option value="1">1x a venda do período</option>
+            <option value="1.2">1,2x a venda do período</option>
+            <option value="1.5">1,5x a venda do período</option>
+            <option value="2">2x a venda do período</option>
+          </select>
+        </div>
+        <div>
+          <button class="btn warning" onclick="simularPeriodo()">Simular período</button>
+        </div>
+      </div>
+
+      <div class="status" id="statusSimulacao"></div>
+
+      <div class="table-wrap section">
+        <table id="tabelaSimulacao">
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid grid-3 section">
+      <div class="card">
+        <h3>Resumo por loja</h3>
+        <div class="table-wrap">
+          <table id="tabelaLojas">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Resumo por pirâmide</h3>
+        <div class="table-wrap">
+          <table id="tabelaPiramide">
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Como interpretar</h3>
+        <p><span class="badge">Transferência</span></p>
+        <p>Usa cobertura e excesso para indicar de qual loja sair e para qual loja enviar, sem deixar a origem descoberta.</p>
+        <p><span class="badge">Reposição</span></p>
+        <p>Compra apenas os itens cadastrados manualmente com mínimo por loja e tamanho.</p>
+        <p><span class="badge">Simulação</span></p>
+        <p>Compara a venda de um mês histórico com o estoque atual para prever falta ou sobra.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let coberturaSelecionada = 1;
+
+    document.querySelectorAll('[data-cobertura]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-cobertura]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        coberturaSelecionada = Number(btn.dataset.cobertura);
+      });
+    });
+
+    function setStatus(id, msg, type = '') {
+      const el = document.getElementById(id);
+      el.textContent = msg || '';
+      el.className = 'status ' + type;
+    }
+
+    function fmt(n) {
+      if (typeof n !== 'number') return n ?? '';
+      return n.toLocaleString('pt-BR', { maximumFractionDigits: 2 });
+    }
+
+    function renderTable(id, rows, columns) {
+      const table = document.getElementById(id);
+      const thead = table.querySelector('thead');
+      const tbody = table.querySelector('tbody');
+
+      thead.innerHTML = '';
+      tbody.innerHTML = '';
+
+      if (!rows || !rows.length) {
+        thead.innerHTML = '<tr><th>Resultado</th></tr>';
+        tbody.innerHTML = '<tr><td>Nenhum dado para exibir.</td></tr>';
+        return;
+      }
+
+      thead.innerHTML = '<tr>' + columns.map(c => `<th>${c.label}</th>`).join('') + '</tr>';
+      tbody.innerHTML = rows.map(row => {
+        return '<tr>' + columns.map(c => `<td>${fmt(row[c.key])}</td>`).join('') + '</tr>';
+      }).join('');
+    }
+
+    function preencherSelect(id, valores, primeiro) {
+      const el = document.getElementById(id);
+      el.innerHTML = '';
+      if (primeiro) {
+        const opt = document.createElement('option');
+        opt.textContent = primeiro;
+        opt.value = primeiro;
+        el.appendChild(opt);
+      }
+      (valores || []).forEach(v => {
+        if (!v) return;
+        const opt = document.createElement('option');
+        opt.textContent = v;
+        opt.value = v;
+        el.appendChild(opt);
+      });
+    }
+
+    function carregarDashboard() {
+      google.script.run
+        .withSuccessHandler(data => {
+          document.getElementById('kpiLinhas').textContent = fmt(data.totalLinhas);
+          document.getElementById('kpiLojas').textContent = fmt(data.lojas.length);
+          document.getElementById('kpiProdutos').textContent = fmt(data.totalProdutosCor);
+          document.getElementById('kpiSkus').textContent = fmt(data.totalSkus);
+          document.getElementById('kpiAtualizado').textContent = 'Atualizado em ' + data.atualizadoEm;
+
+          preencherSelect('piramide', data.piramides, 'Todas');
+          preencherSelect('grupo', data.grupos, 'Todos');
+          preencherSelect('familiaCor', data.familiasCor, 'Todas');
+          preencherSelect('repLoja', data.lojas, null);
+
+          renderTable('tabelaLojas', data.resumoLojas, [
+            { key: 'loja', label: 'Loja' },
+            { key: 'estoque', label: 'Estoque' },
+            { key: 'venda', label: 'Venda' },
+            { key: 'produtos', label: 'Produtos' }
+          ]);
+
+          renderTable('tabelaPiramide', data.resumoPiramide, [
+            { key: 'piramide', label: 'Pirâmide' },
+            { key: 'estoque', label: 'Estoque' },
+            { key: 'venda', label: 'Venda' }
+          ]);
+        })
+        .withFailureHandler(err => {
+          alert('Erro ao carregar painel: ' + err.message);
+        })
+        .getDashboardData();
+    }
+
+    function gerarTransferencia() {
+      setStatus('statusTransferencia', 'Gerando transferência...', '');
+
+      const params = {
+        coberturaAlvo: coberturaSelecionada,
+        escala: Number(document.getElementById('escala').value),
+        piramide: document.getElementById('piramide').value,
+        grupo: document.getElementById('grupo').value,
+        familiaCor: document.getElementById('familiaCor').value,
+        apenasComVendaDestino: document.getElementById('apenasVendaDestino').value === 'true',
+        protegerOrigem: document.getElementById('protegerOrigem').value === 'true'
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setStatus('statusTransferencia', `${res.totalSugestoes} sugestões geradas. Resultado completo gravado na aba SUGESTOES_TRANSFERENCIA.`, 'ok');
+          renderTable('tabelaTransferencia', res.sugestoes, [
+            { key: 'produtoCor', label: 'Produto/Cor' },
+            { key: 'piramide', label: 'Pirâmide' },
+            { key: 'familiaCor', label: 'Família Cor' },
+            { key: 'origem', label: 'Origem' },
+            { key: 'destino', label: 'Destino' },
+            { key: 'qtdSugerida', label: 'Qtd' },
+            { key: 'coberturaOrigemAntes', label: 'Cob. Origem Antes' },
+            { key: 'coberturaOrigemDepois', label: 'Cob. Origem Depois' },
+            { key: 'coberturaDestinoAntes', label: 'Cob. Destino Antes' },
+            { key: 'coberturaDestinoDepois', label: 'Cob. Destino Depois' },
+            { key: 'prioridade', label: 'Prioridade' }
+          ]);
+        })
+        .withFailureHandler(err => {
+          setStatus('statusTransferencia', 'Erro: ' + err.message, 'err');
+        })
+        .gerarTransferencias(params);
+    }
+
+    function salvarReposicao() {
+      setStatus('statusReposicao', 'Salvando item...', '');
+
+      const item = {
+        referencia: document.getElementById('repReferencia').value,
+        cor: document.getElementById('repCor').value,
+        tamanho: document.getElementById('repTamanho').value,
+        loja: document.getElementById('repLoja').value,
+        minimo: Number(document.getElementById('repMinimo').value),
+        observacao: document.getElementById('repObs').value
+      };
+
+      google.script.run
+        .withSuccessHandler(() => {
+          setStatus('statusReposicao', 'Item cadastrado na aba REPOSICAO_CONFIG.', 'ok');
+          document.getElementById('repReferencia').value = '';
+          document.getElementById('repCor').value = '';
+          document.getElementById('repTamanho').value = '';
+          document.getElementById('repMinimo').value = '';
+          document.getElementById('repObs').value = '';
+        })
+        .withFailureHandler(err => {
+          setStatus('statusReposicao', 'Erro: ' + err.message, 'err');
+        })
+        .salvarItemReposicao(item);
+    }
+
+    function gerarReposicao() {
+      setStatus('statusReposicao', 'Gerando reposição...', '');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setStatus('statusReposicao', `${res.totalItens} itens para comprar. Resultado completo gravado na aba REPOSICAO_AUTOMATICA.`, 'ok');
+          renderTable('tabelaReposicao', res.itens, [
+            { key: 'referencia', label: 'Referência' },
+            { key: 'cor', label: 'Cor' },
+            { key: 'tamanho', label: 'Tamanho' },
+            { key: 'loja', label: 'Loja' },
+            { key: 'minimo', label: 'Mínimo' },
+            { key: 'estoqueAtual', label: 'Estoque Atual' },
+            { key: 'comprar', label: 'Comprar' },
+            { key: 'observacao', label: 'Observação' }
+          ]);
+        })
+        .withFailureHandler(err => {
+          setStatus('statusReposicao', 'Erro: ' + err.message, 'err');
+        })
+        .gerarReposicaoAutomatica();
+    }
+
+    function simularPeriodo() {
+      setStatus('statusSimulacao', 'Simulando período...', '');
+
+      const params = {
+        mes: document.getElementById('simMes').value,
+        coberturaSeguranca: Number(document.getElementById('simCobertura').value)
+      };
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setStatus('statusSimulacao', `${res.totalItens} itens simulados. Resultado completo gravado na aba SIMULACAO_PERIODO.`, 'ok');
+          renderTable('tabelaSimulacao', res.itens, [
+            { key: 'produtoCor', label: 'Produto/Cor' },
+            { key: 'piramide', label: 'Pirâmide' },
+            { key: 'familiaCor', label: 'Família Cor' },
+            { key: 'loja', label: 'Loja' },
+            { key: 'mesSimulado', label: 'Mês' },
+            { key: 'vendaPeriodo', label: 'Venda Período' },
+            { key: 'estoqueAtual', label: 'Estoque Atual' },
+            { key: 'estoqueNecessario', label: 'Necessário' },
+            { key: 'saldoProjetado', label: 'Saldo Projetado' },
+            { key: 'status', label: 'Status' }
+          ]);
+        })
+        .withFailureHandler(err => {
+          setStatus('statusSimulacao', 'Erro: ' + err.message, 'err');
+        })
+        .simularPeriodo(params);
+    }
+
+    carregarDashboard();
+  </script>
+</body>
+</html>
